@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>Instrucciones LEGO</title>
+<style>
+  :root {
+    --yellow: #ffcf00;
+    --red: #d01012;
+    --ink: #1a1a1a;
+    --bg: #fafafa;
+    --card: #ffffff;
+    --line: #e3e3e3;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 24px 16px 60px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    background: var(--yellow);
+    color: #000;
+    font-weight: 800;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+  p.sub { margin: 0 0 20px; color: #666; font-size: 14px; }
+  form { display: flex; gap: 8px; margin-bottom: 8px; }
+  input[type="text"] {
+    flex: 1;
+    font-size: 18px;
+    padding: 14px 16px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    outline: none;
+    min-width: 0;
+  }
+  input[type="text"]:focus { border-color: var(--yellow); }
+  button {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--red);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:active { transform: scale(0.97); }
+  .hint { font-size: 13px; color: #888; margin: 0 0 28px; }
+  h2 {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #999;
+    margin: 0 0 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .fav {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .fav:active { background: #f0f0f0; }
+  .fav .num { font-size: 12px; color: var(--red); font-weight: 700; }
+  .fav .name { font-size: 16px; font-weight: 600; margin-top: 2px; line-height: 1.25; }
+  .empty { color: #aaa; font-size: 14px; }
+</style>
+</head>
+<body>
+  <h1><span class="badge">LEGO</span> Instrucciones</h1>
+  <p class="sub">Escribe el n&uacute;mero de un set para ir directo a sus instrucciones, o un nombre para buscar.</p>
+
+  <form id="searchForm">
+    <input id="q" type="text" inputmode="search" autocomplete="off"
+           placeholder="ej. 60197 o Tren de pasajeros" autofocus>
+    <button type="submit">Ir</button>
+  </form>
+  <p class="hint">Un n&uacute;mero (como 60197) abre los PDF de instrucciones directamente. Un nombre abre la b&uacute;squeda de LEGO.</p>
+
+  <h2>Favoritos &mdash; toca para abrir</h2>
+  <div class="grid" id="favs"></div>
+
+<script>
+  // === EDITA ESTA LISTA: agrega los sets que m\u00e1s arman tus hijos ===
+  // Solo el n\u00famero del set y un nombre. Al tocar, abre los PDF directamente.
+  const FAVORITES = [
+    { num: "60197", name: "Tren de pasajeros" },
+    { num: "75192", name: "Halc\u00f3n Milenario" },
+    { num: "10696", name: "Caja Creativa Mediana" }
+    // , { num: "XXXXX", name: "Tu set aqu\u00ed" }
+  ];
+  // ======================================================
+
+  // P\u00e1gina directa de instrucciones para un n\u00famero de set:
+  const DIRECT = "https://www.lego.com/es-es/service/building-instructions/";
+  // B\u00fasqueda como respaldo para un nombre:
+  const SEARCH = "https://www.lego.com/es-es/service/buildinginstructions/search?initialsearch=";
+
+  // Si la entrada es solo un n\u00famero de set (d\u00edgitos, quiz\u00e1s con -1 al final), va directo.
+  function urlFor(term){
+    const t = term.trim();
+    const numberOnly = /^[0-9]{3,7}(-[0-9]+)?$/;
+    if (numberOnly.test(t)) {
+      return DIRECT + encodeURIComponent(t.split("-")[0]);
+    }
+    return SEARCH + encodeURIComponent(t);
+  }
+
+  document.getElementById("searchForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const term = document.getElementById("q").value;
+    if (!term.trim()) return;
+    window.location.href = urlFor(term);
+  });
+
+  const favEl = document.getElementById("favs");
+  if (FAVORITES.length === 0) {
+    favEl.innerHTML = '<p class="empty">A\u00fan no hay favoritos &mdash; agr\u00e9galos en el c\u00f3digo.</p>';
+  } else {
+    FAVORITES.forEach(function(s){
+      const a = document.createElement("a");
+      a.className = "fav";
+      a.href = DIRECT + encodeURIComponent(s.num);
+      a.innerHTML = '<div class="num">#' + s.num + '</div><div class="name">' + s.name + '</div>';
+      favEl.appendChild(a);
+    });
+  }
+</script>
+</body>
+</html>
